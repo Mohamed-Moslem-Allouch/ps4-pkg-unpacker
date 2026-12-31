@@ -1,103 +1,142 @@
-# PS4 PKG Unpacker (Drag & Drop)
+<div align="center">
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Platform Windows](https://img.shields.io/badge/Platform-Windows-0078D6.svg)](https://www.microsoft.com/windows)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+# 📦 PS4 PKG Unpacker — Zero-Temp Multi-Core PlayStation 4 `.pkg` Extractor
 
-A lightweight, high-performance **PlayStation 4 PKG Unpacker** with a simple Windows **Drag & Drop** interface.
+[![GitHub Stars](https://img.shields.io/github/stars/Mohamed-Moslem-Allouch/ps4-pkg-unpacker?style=for-the-badge&logo=github&color=gold)](https://github.com/Mohamed-Moslem-Allouch/ps4-pkg-unpacker/stargazers)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20(Drag%20%26%20Drop)%20%7C%20CLI-0078D6?style=for-the-badge&logo=windows)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-It handles official/retail PKG structures and Fake PKGs (FPKG), decrypting outer package metadata and decompressing the nested PlayStation FileSystem (`PFS`/`PFSC`) into ready-to-use game assets.
+**High-speed, zero-temp-disk PlayStation 4 `.pkg` unpacker with Windows Drag & Drop and CLI support — streams & decrypts Fake PKGs (fPKG) and Retail PSN PKG metadata in memory across all CPU cores.**
+
+<p>
+  <a href="#-features">Features</a>
+  &nbsp;·&nbsp;
+  <a href="#-quick-start--usage">Quick Start</a>
+  &nbsp;·&nbsp;
+  <a href="#-fpkg-vs-official-retail-pkg-support">fPKG vs Retail</a>
+  &nbsp;·&nbsp;
+  <a href="#-cryptographic--extraction-pipeline">How It Works</a>
+  &nbsp;·&nbsp;
+  <a href="#-faq">FAQ</a>
+</p>
+
+</div>
 
 ---
 
 ## ✨ Features
 
-* 🖱️ **Zero Setup Drag & Drop:** Drag any `.pkg` file directly onto `Drag_Drop_Unpack_PKG.bat`.
-* ⚡ **100% In-Memory Streaming (Zero Temp Disk Usage):** Streams outer PFS and nested `pfs_image.dat` directly from the package without writing 20–80 GB of intermediate files to your `C:` drive or disk!
-* 🚀 **Multi-Core CPU Parallel Decompression:** Automatically saturates all CPU cores and threads (e.g. 16 threads) for maximum decompression speeds.
-* 📊 **Real-Time Visual Progress Bar:** Live percentage, throughput speed (`MB/s`), processed vs total GB, and remaining `ETA`.
-* 🔍 **Smart Package Detection:** Automatically detects whether a file is a **Fake PKG (FPKG)** or an **Official Sony Retail PKG (PSN)**.
-* 🎮 **Full Fake PKG (FPKG) Unpacking:** Fully decrypts and extracts all outer system files and inner game files (`eboot.bin`, game data, assets, WADs, audio, textures).
-* 🛡️ **Retail Package & Passcode Support:** Extracts all 49+ package metadata files, DDS textures, TRP trophies, background artwork, sounds, and changelogs. If a 32-character game passcode is provided (`-p/--passcode` or interactive prompt), decrypts the game partition as well.
-* 🔐 **SC Entry Decryption:** Decrypts encrypted system files like `nptitle.dat` and `npbind.dat` using `DK3`.
-* 🌍 **Full Unicode & Multilingual Support:** Correctly prints non-ASCII game titles (Arabic, Japanese, Chinese, Cyrillic, etc.) without terminal encoding errors.
+| Feature | Why It Matters |
+| :--- | :--- |
+| ⚡ **100% In-Memory Streaming (Zero Temp Disk)** | Streams outer PFS and nested `pfs_image.dat` directly from the `.pkg` without wasting 20–80 GB of scratch space on your `C:` drive. |
+| 🚀 **Multi-Core Parallel Decompression** | Saturates all CPU cores/threads (e.g., 16 threads) for maximum PFSC/zlib extraction throughput. |
+| 🖱️ **Zero-Setup Windows Drag & Drop** | Drag one or more `.pkg` files straight onto `Drag_Drop_Unpack_PKG.bat` — no complex CLI flags required. |
+| 📊 **Real-Time Telemetry Progress Bar** | Live completion percentage, throughput (`MB/s`), processed vs. total GB, and remaining `ETA`. |
+| 🔍 **Smart fPKG & Retail PKG Detection** | Automatically detects Fake PKGs (fPKG) vs. Official Sony Retail PKGs (PSN) and handles optional 32-char passcodes (`-p`). |
+| 🔐 **SC Entry Decryption (`DK3`)** | Decrypts protected system files such as `nptitle.dat` and `npbind.dat`. |
+| 🌍 **Full Unicode / Multilingual Support** | Safely displays Arabic, Japanese, Chinese, Cyrillic, and accented game titles without Windows terminal encoding crashes. |
 
 ---
 
-## 🎮 How to Use
+## 🚀 Quick Start & Usage
 
-### Method 1: Drag & Drop (Recommended)
-1. Select any PS4 `.pkg` file in Windows Explorer.
-2. Drag and drop it onto **`Drag_Drop_Unpack_PKG.bat`**.
-3. The unpacked folder will be created automatically in the same folder as the `.pkg` file.
+### 1. Install Dependencies (One-Time Setup)
+Requires **Python 3.10+** (`cryptography>=43.0.0`, `mkpfs>=1.1.0`):
+- **Windows 1-Click:** Double-click **`install_requirements.bat`**
+- **CLI:**
+  ```bash
+  pip install -r requirements.txt
+  ```
 
-### Method 2: Command Line (CLI)
-You can run the Python script directly from your terminal:
+### 2. Extract PS4 `.pkg` Files
+
+#### Method A — Windows Drag & Drop (Easiest)
+1. Select any PS4 `.pkg` file (or multiple `.pkg` files) in Windows Explorer.
+2. Drag and drop onto **`Drag_Drop_Unpack_PKG.bat`**.
+3. The unpacked directory is created automatically beside the `.pkg` file.
+
+#### Method B — Command Line (CLI)
+
 ```bash
+# Standard extraction
 python unpack_ps4_pkg.py "C:\path\to\game.pkg"
-```
 
-To provide a 32-character game passcode for a retail or custom package:
-```bash
+# Retail / custom package with 32-character passcode
 python unpack_ps4_pkg.py "C:\path\to\game.pkg" -p "0123456789ABCDEF0123456789ABCDEF"
-```
 
-To specify an output directory or dump raw PFS containers:
-```bash
+# Custom output directory + dump raw PFS container
 python unpack_ps4_pkg.py "game.pkg" -o "C:\ExtractedGame" --dump-pfs
 ```
 
----
-
-## 💡 Fake PKGs (fPKG) vs Official Retail PKGs
-
-* **Fake PKGs (fPKG / Homebrew Dumps):**
-  Packages dumped from a jailbroken PS4 console (e.g. using Itemzflow or PS4-dumper). These use community keys or standard passcodes, allowing 100% full extraction of all game executables (`eboot.bin`), models, textures, and data files on any PC.
-* **Official Retail PKGs (PSN CDN / Sony Downloads):**
-  Official packages downloaded from Sony's PlayStation Network. The outer system files (artwork, icons, sound, patch notes, trophies, `param.sfo`) are fully extracted by this tool. The inner game assets are hardware-encrypted by Sony's proprietary SAMU processor chip inside physical PS4 consoles and require either the 32-character developer passcode or dumping on a jailbroken console.
-
+| Flag | Description |
+| :--- | :--- |
+| `<pkg_path>` | Path to one or more PS4 `.pkg` files |
+| `-p`, `--passcode` | Optional 32-character hexadecimal passcode for encrypted retail/custom PKGs |
+| `-o`, `--output` | Custom output directory (defaults to a folder next to the `.pkg`) |
+| `--dump-pfs` | Also save raw decrypted PFS image containers |
 
 ---
 
-## 📁 Extracted Directory Structure
+## 💡 fPKG vs. Official Retail PKG Support
+
+| Package Type | Outer Metadata (`sce_sys/`, icons, trophies, `param.sfo`) | Inner Game Assets (`eboot.bin`, WADs, textures, audio) |
+| :--- | :---: | :---: |
+| **Fake PKG (fPKG / Homebrew Dump)** | ✅ 100% Extracted | ✅ **100% Decrypted & Extracted** |
+| **Official Retail PKG (with 32-char Passcode)** | ✅ 100% Extracted | ✅ **100% Decrypted & Extracted** |
+| **Official Retail PKG (No Passcode)** | ✅ All 49+ system files, DDS artwork, TRP trophies & changelogs | 🔒 Requires 32-char passcode or console SAMU dump |
+
+---
+
+## 📁 Extracted Output Structure
 
 ```text
 Game_Title/
 ├── eboot.bin                # Decrypted game executable (SELF/ELF)
-├── sce_discmap.plt          # Disc map file
-├── sce_discmap_patch.plt    # Patch map file
-├── EXEC/                    # Game assets, WADs, archives, data
-│   └── ...
-└── sce_sys/                 # Package metadata
-    ├── param.sfo            # Title, Version, Category, ID info
-    ├── icon0.png            # Game icon
-    ├── pic0.png             # Game background banner
-    ├── pic1.png             # Game background splash
-    └── changeinfo/          # Version changelog XMLs
+├── sce_discmap.plt          # Disc map layout
+├── sce_discmap_patch.plt    # Patch map layout
+├── EXEC/                    # Game assets, WADs, PSARCs, audio, textures
+└── sce_sys/                 # Package metadata & artwork
+    ├── param.sfo            # Title, Title ID, Version, Category
+    ├── icon0.png / pic0.png / pic1.png
+    └── changeinfo/          # Patch changelog XMLs
 ```
 
 ---
 
-## 🛠️ How It Works (Technical Details)
+## 🛠️ Cryptographic & Extraction Pipeline
 
-1. **Header Inspection:** Reads the 0x7F434E54 magic header, parses the package table offset, file entries, and content ID.
-2. **Metadata Extraction:** Extracts unencrypted outer system files into `sce_sys/` and inspects `param.sfo`.
-3. **Crypto Pipeline:**
-   * Reads Entry `0x10` (`ENTRY_KEYS`) and performs RSA PKCS#1 v1.5 decryption on `key1[3]` using `PkgDerivedKey3Keyset` to retrieve `DK3`.
-   * Computes SHA-256 over `Entry 0x20 Header + DK3` to produce `ivKey`.
-   * Decrypts Entry `0x20` with AES-128-CBC, then decrypts the payload with `FakeKeyset` RSA to recover `EKPFS`.
-   * Derives `tweakKey` and `dataKey` via HMAC-SHA256 (`seed` + index `1`).
-4. **PFS Image Decryption:** Decrypts outer PFS sectors using derived keys and unpacks `pfs_image.dat`.
-5. **Payload Decompression:** Decompresses zlib/PFSC sector streams into final files.
-
----
-
-## 🤝 Credits & Acknowledgements
-* [shadPS4 Project](https://github.com/shadps4-emu/shadPS4) & [ps4-pkg-tools](https://github.com/xXJSONDeruloXx/ps4-pkg-tools) for PlayStation 4 reverse engineering documentation and key specifications.
-* [flatz](https://github.com/flatz) for pioneer PS4 PFS and PKG tools.
-* [PSBrew/MkPFS](https://github.com/PSBrew/MkPFS) for PFS image parsing foundations.
+1. **PKG Header & Table Parsing:** Validates the `0x7F434E54` (`\x7FCNT`) magic header, entry table offset, entry counts, and Content ID.
+2. **Outer System Extraction:** Unpacks `sce_sys/` files and parses `param.sfo` for game title & metadata.
+3. **Key Derivation Chain:**
+   - Decrypts `key1[3]` in Entry `0x10` (`ENTRY_KEYS`) via RSA PKCS#1 v1.5 (`PkgDerivedKey3Keyset`) → recovers `DK3`.
+   - Hashes `Entry 0x20 Header + DK3` with SHA-256 → derives `ivKey`.
+   - Decrypts Entry `0x20` (AES-128-CBC) + `FakeKeyset` RSA → recovers `EKPFS`.
+   - Derives `tweakKey` and `dataKey` via HMAC-SHA256 (`seed` + index `1`).
+4. **In-Memory PFS & PFSC Decompression:** Decrypts outer PFS sectors on the fly, streams nested `pfs_image.dat`, and parallel-decompresses zlib/PFSC streams across all CPU cores with resilient error handling for modded/patch PKGs.
 
 ---
 
-## 📄 License
-This project is licensed under the [MIT License](LICENSE).
+## ❓ FAQ
+
+<details>
+<summary><strong>Can I use extracted files with shadPS4 or for game localization/modding?</strong></summary>
+
+Yes! Extracted fPKG directories contain the full game tree (`eboot.bin`, `sce_sys/`, `EXEC/`, `.wad`/`.psarc` archives), ready for analysis, modding, translation, or inspection.
+
+</details>
+
+<details>
+<summary><strong>Why does this tool use zero temporary disk space?</strong></summary>
+
+Traditional PS4 PKG unpackers dump an uncompressed 20–80 GB `pfs_image.dat` to disk before extracting files. This tool streams and decrypts sectors directly in memory, cutting disk wear and space requirements in half.
+
+</details>
+
+---
+
+## 🤝 Credits & License
+
+- **Author:** [**Mohamed Moslem Allouch**](https://github.com/Mohamed-Moslem-Allouch)
+- **Acknowledgements:** [shadPS4](https://github.com/shadps4-emu/shadPS4), [ps4-pkg-tools](https://github.com/xXJSONDeruloXx/ps4-pkg-tools), [flatz](https://github.com/flatz), and [PSBrew/MkPFS](https://github.com/PSBrew/MkPFS).
+- **License:** [MIT License](LICENSE)
